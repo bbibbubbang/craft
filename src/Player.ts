@@ -244,6 +244,7 @@ export class Player {
 
       if (intersection.instanceId == null || !chunk) {
         this.selectionHelper.visible = false;
+        this.blockPlacementCoords = null;
         return;
       }
 
@@ -273,12 +274,15 @@ export class Player {
         this.blockPlacementCoords = this.selectedCoords
           .clone()
           .add(intersection.normal.clone().round());
+      } else {
+        this.blockPlacementCoords = null;
       }
 
       this.selectionHelper.position.copy(this.selectedCoords);
       this.selectionHelper.visible = true;
     } else {
       this.selectedCoords = null;
+      this.blockPlacementCoords = null;
       this.selectionHelper.visible = false;
     }
   }
