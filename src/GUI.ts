@@ -30,6 +30,7 @@ export function createUI(
   const playerFolder = gui.addFolder("Player");
   playerFolder.add(player, "maxSpeed", 1, 50, 1).name("Max Speed");
   playerFolder.add(player, "jumpSpeed", 1, 10, 1).name("Jump Speed");
+  playerFolder.add(player, "cameraSensitivity", 0.001, 0.1, 0.001).name("Camera Sensitivity");
   playerFolder.add(player.cameraHelper, "visible").name("Camera Helper");
   playerFolder.add(player.boundsHelper, "visible").name("Show Player Bounds");
 

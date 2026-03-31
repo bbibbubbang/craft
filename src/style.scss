@@ -28,6 +28,18 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   z-index: 1000;
+
+  #debug-toggle {
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 5px;
+  }
+
+  #debug-content {
+    flex-direction: column;
+    gap: 5px;
+  }
 }
 
 .stat {
