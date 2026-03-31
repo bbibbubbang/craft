@@ -72,6 +72,7 @@ export class Player {
 
   // Mobile inputs
   joystickInput = new THREE.Vector2();
+  cameraSensitivity = 0.025;
 
   lastStepSoundPlayed = 0;
 

@@ -245,9 +245,9 @@ export default class Game {
 
   breakBlock() {
     if (this.player.selectedCoords) {
-      const blockX = Math.round(this.player.selectedCoords.x);
-      const blockY = Math.round(this.player.selectedCoords.y);
-      const blockZ = Math.round(this.player.selectedCoords.z);
+      const blockX = Math.floor(this.player.selectedCoords.x);
+      const blockY = Math.floor(this.player.selectedCoords.y);
+      const blockZ = Math.floor(this.player.selectedCoords.z);
 
       const blockId = this.world.getBlock(blockX, blockY, blockZ)?.block;
 
@@ -269,9 +269,9 @@ export default class Game {
   placeBlock() {
     if (this.player.blockPlacementCoords && this.player.activeBlockId != null && this.player.activeBlockId !== BlockID.Air) {
       const blockPos = new THREE.Vector3(
-        Math.round(this.player.blockPlacementCoords.x),
-        Math.round(this.player.blockPlacementCoords.y),
-        Math.round(this.player.blockPlacementCoords.z)
+        Math.floor(this.player.blockPlacementCoords.x),
+        Math.floor(this.player.blockPlacementCoords.y),
+        Math.floor(this.player.blockPlacementCoords.z)
       );
 
       // Use bounding boxes for collision check
@@ -368,6 +368,32 @@ export default class Game {
       btnJump.addEventListener("touchend", (e) => {
         e.preventDefault();
         this.player.spacePressed = false;
+      });
+    }
+
+    // Debug toggle listener
+    const debugToggle = document.getElementById("debug-toggle");
+    const debugContent = document.getElementById("debug-content");
+    if (debugToggle && debugContent) {
+      debugToggle.addEventListener("click", () => {
+        if (debugContent.style.display === "none") {
+          debugContent.style.display = "flex";
+          debugToggle.innerText = "[-] Debug";
+        } else {
+          debugContent.style.display = "none";
+          debugToggle.innerText = "[+] Debug";
+        }
+      });
+      // also touchstart to handle mobile fast clicks better if needed
+      debugToggle.addEventListener("touchstart", (e) => {
+        e.preventDefault(); // prevent double firing
+        if (debugContent.style.display === "none") {
+          debugContent.style.display = "flex";
+          debugToggle.innerText = "[-] Debug";
+        } else {
+          debugContent.style.display = "none";
+          debugToggle.innerText = "[+] Debug";
+        }
       });
     }
 
@@ -476,7 +502,8 @@ export default class Game {
     }, { passive: false });
 
     document.addEventListener("touchmove", (e) => {
-      if (cameraTouchId !== null && this.player.controls.isLocked) {
+      const isMobile = window.matchMedia("(pointer: coarse), (max-width: 1024px)").matches;
+      if (cameraTouchId !== null && (this.player.controls.isLocked || isMobile)) {
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === cameraTouchId) {
             const touch = e.changedTouches[i];
@@ -487,7 +514,7 @@ export default class Game {
             lastTouchPos.set(touch.clientX, touch.clientY);
 
             // Adjust sensitivity as needed
-            const sensitivity = 0.025;
+            const sensitivity = this.player.cameraSensitivity;
 
             // The PointerLockControls uses camera.rotation directly but exposes a more complex internal rotation mapping.
             // A simpler way to update the rotation through its public interface without triggering events manually
@@ -670,7 +697,10 @@ export default class Game {
       this.playerModel.heldItem.visible = false;
     }
 
-    if (this.player.controls.isLocked) {
+    const isMobile = window.matchMedia("(pointer: coarse), (max-width: 1024px)").matches;
+    const isFirstPerson = this.player.controls.isLocked || isMobile;
+
+    if (isFirstPerson) {
       // First person view
       this.playerModel.visible = false; // Hide 3rd person model
       this.playerModel.rightArm.visible = true; // Show 1st person arm
@@ -752,7 +782,7 @@ export default class Game {
 
     this.renderer.render(
       this.scene,
-      this.player.controls.isLocked ? this.player.camera : this.orbitCamera
+      isFirstPerson ? this.player.camera : this.orbitCamera
     );
 
     this.previousTime = currentTime;
