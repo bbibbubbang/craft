@@ -269,11 +269,13 @@ export class Player {
       const boundingBox = new THREE.Box3().setFromObject(intersection.object);
       this.selectedBlockSize = boundingBox.getSize(new THREE.Vector3());
 
-      if (this.activeBlockId !== BlockID.Air && intersection.normal) {
+      const normal = intersection.normal ? intersection.normal : intersection.face?.normal;
+
+      if (this.activeBlockId !== BlockID.Air && normal) {
         // Update block placement coords to be 1 block over in the direction of the normal
         this.blockPlacementCoords = this.selectedCoords
           .clone()
-          .add(intersection.normal.clone().round());
+          .add(normal.clone().round());
       } else {
         this.blockPlacementCoords = null;
       }
